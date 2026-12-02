@@ -10,6 +10,8 @@ import re
 import sys
 from pathlib import Path
 
+from html_strip import plain_text_from_html
+
 # ---------------------------------------------------------------- punctuation
 DASHES = {"\u2014": ", ", "\u2013": ", ", "\u2012": ", "}
 
@@ -61,7 +63,7 @@ def esc(s: str) -> str:
 
 
 def slug(s: str) -> str:
-    s = re.sub(r"<[^>]+>", "", s)
+    s = plain_text_from_html(s)
     s = s.lower()
     s = re.sub(r"[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]+", "-", s).strip("-")
     return s or "section"
@@ -143,7 +145,7 @@ def parse(text: str):
                 ident = f"{ident}-{seen[ident]}"
             html = inline(txt)
             blocks.append({"type": "heading", "level": level, "html": html,
-                           "text": unescape(re.sub(r"<[^>]+>", "", html)), "id": ident})
+                           "text": unescape(plain_text_from_html(html)), "id": ident})
             stats["heading"] += 1
             i += 1
             continue
