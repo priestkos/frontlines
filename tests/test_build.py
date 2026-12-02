@@ -9,6 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
+from html_strip import html_without_script_style, plain_text_from_html  # noqa: E402
 from md2blocks import build, parse  # noqa: E402
 
 # Every element the generators are meant to emit (HTML + inline SVG).
@@ -76,7 +77,7 @@ class BuiltPages(unittest.TestCase):
 
     def markup(self):
         for name, s in self.pages.items():
-            yield name, re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", s, flags=re.S)
+            yield name, html_without_script_style(s)
 
     def test_no_unknown_tags(self):
         for name, s in self.markup():
