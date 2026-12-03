@@ -99,3 +99,43 @@ def html_without_script_style(html: str) -> str:
     parser.feed(html)
     parser.close()
     return parser.html_without_script_style()
+
+
+class _InlineScriptCollector(HTMLParser):
+    """Collect raw text inside script elements (case-insensitive tags, tolerant close tags)."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self._depth = 0
+        self._current: list[str] = []
+        self._scripts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag != "script":
+            return
+        self._depth += 1
+        if self._depth == 1:
+            self._current = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag != "script" or not self._depth:
+            return
+        self._depth -= 1
+        if self._depth == 0:
+            self._scripts.append("".join(self._current))
+            self._current = []
+
+    def handle_data(self, data: str) -> None:
+        if self._depth:
+            self._current.append(data)
+
+    def scripts(self) -> list[str]:
+        return self._scripts
+
+
+def inline_script_texts_from_html(html: str) -> list[str]:
+    """Return inline script bodies in document order."""
+    parser = _InlineScriptCollector()
+    parser.feed(html)
+    parser.close()
+    return parser.scripts()

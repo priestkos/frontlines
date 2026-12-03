@@ -9,7 +9,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
-from html_strip import html_without_script_style, plain_text_from_html  # noqa: E402
+from html_strip import (  # noqa: E402
+    html_without_script_style,
+    inline_script_texts_from_html,
+    plain_text_from_html,
+)
 from md2blocks import build, parse  # noqa: E402
 
 # Every element the generators are meant to emit (HTML + inline SVG).
@@ -91,7 +95,7 @@ class BuiltPages(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_inline_scripts_parse(self):
         for name, s in self.pages.items():
-            for i, js in enumerate(re.findall(r"<script>(.*?)</script>", s, flags=re.S)):
+            for i, js in enumerate(inline_script_texts_from_html(s)):
                 p = Path(self.tmp.name) / f"{name}-{i}.js"
                 p.write_text(js, encoding="utf-8")
                 r = subprocess.run(["node", "--check", str(p)], capture_output=True, text=True)

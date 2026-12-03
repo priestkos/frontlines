@@ -5,7 +5,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
-from html_strip import html_without_script_style, plain_text_from_html  # noqa: E402
+from html_strip import (  # noqa: E402
+    html_without_script_style,
+    inline_script_texts_from_html,
+    plain_text_from_html,
+)
 from md2blocks import parse, slug  # noqa: E402
 
 
@@ -35,6 +39,10 @@ class HtmlStripBypass(unittest.TestCase):
         blocks, _ = parse("## Cheng (*cheng* / *ch'i*) & `x`\n")
         self.assertEqual(blocks[0]["text"], "Cheng (cheng / ch'i) & x")
         self.assertEqual(slug(blocks[0]["html"]), "cheng-cheng-ch-i-x")
+
+    def test_inline_script_texts_case_insensitive_and_spaced_close(self):
+        raw = '<p>x</p><SCRIPT type="text/javascript">\nvar a = 1;\n</SCRIPT >\n<script>b</script>'
+        self.assertEqual(inline_script_texts_from_html(raw), ["\nvar a = 1;\n", "b"])
 
 
 if __name__ == "__main__":
